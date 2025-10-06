@@ -1,18 +1,21 @@
 # Composer
-First see composer.json it lists all required private repositories.
-and at the bottom you'll find a number of commands that can be executed to manually set up the system.
+First have a look at `composer.json` it lists required private repositories.
+At the bottom you'll find a number of commands that can be executed to
+manually set up the system.
 
+### Composer custom commands
 
 #### composer get-database:
 - get-database into  `./database` directory to retrieve the initial load database-zip from repository
-- which can the be imported into mariadb.
+- which can then be imported into mariadb.
+
 <details><summary>code</summary>
 
 ```
-"mkdir database",
-"rm -rf database/* >null",
-"rm -rf database/.git >null",
-"git clone https://github.com/Mondial-IT/database_backup.git ./database"
+mkdir database,
+rm -rf database/* >null,
+rm -rf database/.git >null,
+git clone https://github.com/Mondial-IT/database_backup.git ./database
 ```
 
 </details>

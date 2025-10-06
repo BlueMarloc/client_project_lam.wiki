@@ -1,22 +1,12 @@
 # GitHub
-
-
-<<<<<<< HEAD
-## adding authorization to the site.
-=======
-<<<<<<< HEAD
-## adding authorization to the site.
-=======
-## adding authorization to the instance.
->>>>>>> 87a622d (Reattach repository after lost .git; commit local changes)
->>>>>>> 0890c1f (Reattach repository after lost .git; commit local changes)
+## Adding authorization to the instance.
 
 #### private key
-nano ~/.ssh/github
+`nano ~/.ssh/github`
 paste private key (received from BlueMarloc)
 
 ## permissions
-sudo chmod 600 ~/.ssh/github
+`sudo chmod 600 ~/.ssh/github`
 
 ## create ~/.ssh/config
 
