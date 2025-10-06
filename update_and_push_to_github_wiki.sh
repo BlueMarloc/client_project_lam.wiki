@@ -1,8 +1,8 @@
-# Automatically reattach repo, merge remote history, and push without asking for messages
-
+# --- Reset any partial state ---
 git merge --abort 2>/dev/null || true
 git rebase --abort 2>/dev/null || true
 
+# --- Reattach and detect default branch (fallback to master) ---
 git init
 git remote remove origin 2>/dev/null || true
 git remote add origin https://github.com/mondial-it/client_life_after_me.wiki.git
@@ -13,20 +13,22 @@ BRANCH=$(git remote show origin 2>/dev/null | sed -n '/HEAD branch/s/.*: //p')
 
 git checkout -B "$BRANCH"
 
+# Commit your current working tree (skip if nothing to commit)
 git add -A
 git commit -m "Reattach repo; commit local working tree" || true
 
-# Automatically merge with remote allowing unrelated histories
-# and suppress any interactive commit prompts
-git pull --allow-unrelated-histories -X theirs origin "$BRANCH" --no-edit || true
+git config rerere.enabled true
 
-# If still unmerged, accept remote (“theirs”) for all conflicts automatically
+# --- OPTION B: Auto-resolve by preferring LOCAL content everywhere conflicts occur ---
+git reset --hard HEAD
+git pull --allow-unrelated-histories -X ours origin "$BRANCH" || true
+
 if git diff --name-only --diff-filter=U | grep . >/dev/null 2>&1; then
   for f in $(git diff --name-only --diff-filter=U); do
-    git checkout --theirs -- "$f"
+    git checkout --ours -- "$f"
     git add "$f"
   done
-  git commit -m "Auto-resolved conflicts preferring remote"
+  git commit -m "Resolve conflicts automatically by preferring local"
 fi
 
-git push -u origin "$BRANCH" -f
+git push -u origin "$BRANCH"
