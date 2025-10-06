@@ -19,5 +19,3 @@ Host github.com
   IdentityFile ~/.ssh/github
   IdentitiesOnly yes" >~/.ssh/config
 ```
-</details>
-
