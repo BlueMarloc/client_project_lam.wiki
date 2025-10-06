@@ -1,5 +1,5 @@
 git init
-git remote add origin https://github.com/mondial-it/client_life_after_me.wiki.git
+git remote add origin https://github.com/mondial-it/client_project_lam.wiki.git
 git fetch origin
 
 # Detect default branch (falls back to 'main' if not set on remote)
