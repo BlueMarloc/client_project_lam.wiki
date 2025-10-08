@@ -1,3 +1,10 @@
+if [[ ! -d "client_project_lam.wiki" ]]; then
+  echo "run from docker_volume_app/git_root/.wiki"
+  exit 1
+fi
+
+cd client_project_lam.wiki || exit 1
+
 # --- Reset any partial state ---
 git merge --abort 2>/dev/null || true
 git rebase --abort 2>/dev/null || true
