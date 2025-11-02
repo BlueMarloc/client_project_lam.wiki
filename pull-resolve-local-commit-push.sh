@@ -5,7 +5,7 @@ set -euo pipefail
 
 URL="https://github.com/bluemarloc/client_project_lam.wiki.git"
 DIR="wiki"
-BRANCH="main"
+BRANCH="master"
 
 if [[ ! -d "../${DIR}" ]]; then
   echo "Execute in directory ${DIR}"
