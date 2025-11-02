@@ -1,32 +1,60 @@
 #!/usr/bin/env bash
-# Usage: ./sync_local_over_remote.sh [branch]
-# Pull latest from origin and auto-resolve conflicts by keeping local changes, then add+commit+push.
+# sync_local_over_remote.sh
+# Goal: integrate origin while keeping LOCAL content on conflicts, handle unrelated histories, then push.
 
 set -euo pipefail
 
-# Determine branch (arg takes precedence, else current)
 BRANCH="${1:-$(git rev-parse --abbrev-ref HEAD)}"
 
-# Ensure repository and branch exist
 git rev-parse --git-dir >/dev/null
 git fetch origin --prune
 
-# Optionally stage any local changes before merging
+# Ensure we're on the intended branch
+git checkout -q "${BRANCH}"
+
+# Stage & checkpoint any unstaged local changes (so the merge has a clean index)
 if ! git diff --quiet || ! git diff --cached --quiet; then
   git add -A
-  git commit -m "WIP: local changes before sync"
+  git commit -m "WIP: checkpoint before sync"
 fi
 
-# Merge remote with local-precedence on conflicts
-git merge -X ours --no-edit "origin/${BRANCH}" || true
+# 1) Merge remote while KEEPING LOCAL on conflicts and allowing unrelated histories
+#    -s ours => keep current tree; ties both histories together if needed
+#    If histories are not unrelated, this still results in a merge that prefers local.
+if git ls-remote --exit-code --heads origin "${BRANCH}" >/dev/null 2>&1; then
+  git merge --allow-unrelated-histories -s ours --no-edit "origin/${BRANCH}" || true
+fi
 
-# Stage everything (including resolved merges)
+# 2) Stage everything (including any auto-resolved merges)
 git add -A
-
-# Commit if there is anything new to commit
 if ! git diff --cached --quiet; then
-  git commit -m "Sync ${BRANCH}: keep local changes over origin/${BRANCH}"
+  git commit -m "Sync ${BRANCH}: keep local over origin/${BRANCH}"
 fi
 
-# Push to origin
+# 3) Try a normal push first
+set +e
 git push origin "${BRANCH}"
+PUSH_CODE=$?
+set -e
+
+if [ $PUSH_CODE -ne 0 ]; then
+  # If push was rejected (e.g., non-fast-forward), fetch, merge again (tie histories if needed), and retry
+  git fetch origin --prune
+  if git ls-remote --exit-code --heads origin "${BRANCH}" >/dev/null 2>&1; then
+    git merge --allow-unrelated-histories -s ours --no-edit "origin/${BRANCH}" || true
+  fi
+  git add -A
+  if ! git diff --cached --quiet; then
+    git commit -m "Resolve non-ff: keep local over origin/${BRANCH}"
+  fi
+
+  set +e
+  git push origin "${BRANCH}"
+  PUSH_CODE=$?
+  set -e
+
+  # Final fallback: overwrite remote with local (still safe-ish via --force-with-lease)
+  if [ $PUSH_CODE -ne 0 ]; then
+    git push --force-with-lease origin "${BRANCH}"
+  fi
+fi
