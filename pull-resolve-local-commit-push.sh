@@ -8,35 +8,35 @@ DIR="wiki"
 BRANCH="master"
 
 if [[ ! -d "../${DIR}" ]]; then
-  echo "Execute in directory ${DIR}"
+  echo "-- Execute in directory ${DIR}"
   exit 1
 fi
 cd ../"${DIR}" || exit 1
 
-echo "init"
+echo "-- init"
 git init >/dev/null
 
 HAS_REMOTE="$(grep "${URL}" .git/config)"
 if [ ! "${HAS_REMOTE}" ]; then
   git remote add origin "${URL}" || true
 fi
-echo "Remote ${URL}"
+echo "-- remote ${URL}"
 
-echo "rev-parse"
+echo "-- rev-parse"
 git rev-parse --git-dir >/dev/null
-echo "fetch"
+echo "-- fetch"
 git fetch origin --prune
 
 # Ensure we're on the intended branch
 # git checkout -q "${BRANCH}"
 
-echo "git add ."
+echo "-- git add ."
 # Stage & checkpoint any unstaged local changes (so the merge has a clean index)
 if ! git diff --quiet || ! git diff --cached --quiet; then
   git add -A
   git commit -m "WIP: checkpoint before sync"
 fi
-echo "merge"
+echo "-- merge"
 # 1) Merge remote while KEEPING LOCAL on conflicts and allowing unrelated histories
 #    -s ours => keep current tree; ties both histories together if needed
 #    If histories are not unrelated, this still results in a merge that prefers local.
@@ -44,22 +44,22 @@ if git ls-remote --exit-code --heads origin "${BRANCH}" >/dev/null 2>&1; then
   git merge --allow-unrelated-histories -s ours --no-edit "origin/${BRANCH}" || true
 fi
 
-echo "git add ."
+echo "-- git add ."
 # 2) Stage everything (including any auto-resolved merges)
 git add -A
 if ! git diff --cached --quiet; then
   git commit -m "Sync ${BRANCH}: keep local over origin/${BRANCH}"
 fi
 
-echo "git push"
+echo "-- git push"
 # 3) Try a normal push first
 set +e
 git push origin "${BRANCH}"
 PUSH_CODE=$?
 set -e
 
-echo "git push (the hard way)"
 if [ $PUSH_CODE -ne 0 ]; then
+echo "-- git push (the hard way)"
   # If push was rejected (e.g., non-fast-forward), fetch, merge again (tie histories if needed), and retry
   git fetch origin --prune
   if git ls-remote --exit-code --heads origin "${BRANCH}" >/dev/null 2>&1; then
@@ -80,4 +80,4 @@ if [ $PUSH_CODE -ne 0 ]; then
     git push --force-with-lease origin "${BRANCH}"
   fi
 fi
-echo "finished"
+echo "== finished"
