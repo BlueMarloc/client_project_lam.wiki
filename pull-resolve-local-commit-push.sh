@@ -15,7 +15,7 @@ cd ../"${DIR}" || exit 1
 
 git init >/dev/null
 
-HAS_REMOTE="$(grep "${URL}" .git/config) || false"
+HAS_REMOTE="$(grep "${URL}" .git/config)"
 
 if [ ! "${HAS_REMOTE}" ]; then
   git remote add origin "${URL}" || true
