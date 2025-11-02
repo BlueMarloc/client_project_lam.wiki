@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-# sync_local_over_remote.sh
 # Goal: integrate origin while keeping LOCAL content on conflicts, handle unrelated histories, then push.
 
 set -euo pipefail
@@ -12,12 +11,15 @@ if [[ ! -d "../${DIR}" ]]; then
   echo "Execute in directory ${DIR}"
   exit 1
 fi
-
 cd ../"${DIR}" || exit 1
 
 git init >/dev/null
 
-git remote add origin "${URL}" || true
+HAS_REMOTE="$(grep "${URL}" .git/config) || false"
+
+if [ ! "${HAS_REMOTE}" ]; then
+  git remote add origin "${URL}" || true
+fi
 
 git rev-parse --git-dir >/dev/null
 git fetch origin --prune
