@@ -4,13 +4,26 @@
 
 set -euo pipefail
 
-BRANCH="${1:-$(git rev-parse --abbrev-ref HEAD)}"
+URL="https://github.com/bluemarloc/client_project_lam.wiki.git"
+DIR="wiki"
+BRANCH="main"
+
+if [[ ! -d "../${DIR}" ]]; then
+  echo "Execute in directory ${DIR}"
+  exit 1
+fi
+
+cd ../"${DIR}" || exit 1
+
+git init >/dev/null
+
+git remote add origin "${URL}" || true
 
 git rev-parse --git-dir >/dev/null
 git fetch origin --prune
 
 # Ensure we're on the intended branch
-git checkout -q "${BRANCH}"
+# git checkout -q "${BRANCH}"
 
 # Stage & checkpoint any unstaged local changes (so the merge has a clean index)
 if ! git diff --quiet || ! git diff --cached --quiet; then
